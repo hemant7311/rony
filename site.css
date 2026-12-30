@@ -312,3 +312,13 @@ footer a {font-size:.925rem;color:#c1c3ca}
   .hero .eyebrow {letter-spacing:.08em}
   .members {gap:.2rem;font-size:.8rem}
 }
+
+.ad-choice:not([hidden]) {
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:.4rem 1rem;padding:.5rem 1rem;background:#151519;border-bottom:1px solid var(--border);
+  color:var(--body);font-size:.875rem;text-align:center;line-height:1.45
+}
+.ad-choice a,.ad-settings {color:var(--gold);text-decoration:underline}
+.ad-choice button,.ad-settings {background:none;border:0;min-height:44px;padding:0 .85rem}
+.ad-choice button {border:1px solid #75613f;border-radius:.6rem;color:var(--gold);margin:0 .25rem}
+.ad-settings {font-size:.875rem}

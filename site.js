@@ -55,3 +55,63 @@ if (copyButton) {
     }, 2500);
   });
 }
+
+// Measure only consented outbound Telegram button clicks.
+(() => {
+  const key = 'rony-meta-choice';
+  const pixel = '1010239685177896';
+  const panel = document.createElement('aside');
+  panel.className = 'ad-choice';
+  panel.setAttribute('aria-label', 'Ad measurement');
+  panel.innerHTML = '<span>Allow Meta Pixel cookies to measure Telegram button clicks? <a href="privacy.html">Privacy Policy</a></span><div><button type="button" value="no">Decline</button><button type="button" value="yes">Allow</button></div>';
+  const settings = document.createElement('button');
+  settings.type = 'button';
+  settings.className = 'ad-settings';
+  settings.textContent = 'Ad preferences';
+  document.querySelector('.legal').append(settings);
+  document.querySelector('header').after(panel);
+  let choice = null;
+  let initialized = false;
+  try { choice = localStorage.getItem(key); } catch {}
+  panel.hidden = choice === 'yes' || choice === 'no';
+  settings.onclick = () => {
+    panel.hidden = false;
+    panel.querySelector('button').focus();
+    panel.scrollIntoView({block:'center'});
+  };
+  function choose(value) {
+    if (initialized) window.fbq('consent', value === 'yes' ? 'grant' : 'revoke');
+    choice = value;
+    try { localStorage.setItem(key, value); } catch {}
+    panel.hidden = true;
+  }
+  panel.querySelectorAll('button').forEach(button => {
+    button.onclick = () => choose(button.value);
+  });
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    choice = event.newValue;
+    panel.hidden = choice === 'yes' || choice === 'no';
+    if (initialized) window.fbq('consent', choice === 'yes' ? 'grant' : 'revoke');
+  });
+  function trackClick() {
+    if (choice !== 'yes') return;
+    if (!initialized) {
+      !function(f,b,e,v,n,t,s){
+        if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)
+      }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('set', 'autoConfig', false, pixel);
+      window.fbq('init', pixel);
+      initialized = true;
+    }
+    window.fbq('trackSingleCustom', pixel, 'TelegramClick');
+  }
+  document.querySelectorAll('a.button[href="https://t.me/RonyGoldTrader"]').forEach(link => {
+    link.addEventListener('click', trackClick);
+  });
+})();
