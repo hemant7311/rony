@@ -56,14 +56,14 @@ if (copyButton) {
   });
 }
 
-// Measure only consented outbound Telegram button clicks.
+// Load Meta Pixel once per document, only with permission.
 (() => {
   const key = 'rony-meta-choice';
   const pixel = '1010239685177896';
   const panel = document.createElement('aside');
   panel.className = 'ad-choice';
   panel.setAttribute('aria-label', 'Ad measurement');
-  panel.innerHTML = '<span>Allow Meta Pixel cookies to measure Telegram button clicks? <a href="privacy.html">Privacy Policy</a></span><div><button type="button" value="no">Decline</button><button type="button" value="yes">Allow</button></div>';
+  panel.innerHTML = '<span>Allow Meta Pixel cookies to measure page views and Telegram button clicks? <a href="privacy.html">Privacy Policy</a></span><div><button type="button" value="no">Decline</button><button type="button" value="yes">Allow</button></div>';
   const settings = document.createElement('button');
   settings.type = 'button';
   settings.className = 'ad-settings';
@@ -80,10 +80,10 @@ if (copyButton) {
     panel.scrollIntoView({block:'center'});
   };
   function choose(value) {
-    if (initialized) window.fbq('consent', value === 'yes' ? 'grant' : 'revoke');
     choice = value;
     try { localStorage.setItem(key, value); } catch {}
     panel.hidden = true;
+    syncPixel();
   }
   panel.querySelectorAll('button').forEach(button => {
     button.onclick = () => choose(button.value);
@@ -92,24 +92,30 @@ if (copyButton) {
     if (event.key !== key && event.key !== null) return;
     choice = event.newValue;
     panel.hidden = choice === 'yes' || choice === 'no';
-    if (initialized) window.fbq('consent', choice === 'yes' ? 'grant' : 'revoke');
+    syncPixel();
   });
-  function trackClick() {
-    if (choice !== 'yes') return;
-    if (!initialized) {
-      !function(f,b,e,v,n,t,s){
-        if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)
-      }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-      window.fbq('set', 'autoConfig', false, pixel);
-      window.fbq('init', pixel);
-      initialized = true;
+  function syncPixel() {
+    if (initialized) {
+      window.fbq('consent', choice === 'yes' ? 'grant' : 'revoke');
+      return;
     }
-    window.fbq('trackSingleCustom', pixel, 'TelegramClick');
+    if (choice !== 'yes') return;
+    !function(f,b,e,v,n,t,s){
+      if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)
+    }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('set', 'autoConfig', false, pixel);
+    window.fbq('init', pixel);
+    initialized = true;
+    window.fbq('track', 'PageView');
+  }
+  syncPixel();
+  function trackClick() {
+    if (initialized && choice === 'yes') window.fbq('trackCustom', 'TelegramClick');
   }
   document.querySelectorAll('a.button[href="https://t.me/RonyGoldTrader"]').forEach(link => {
     link.addEventListener('click', trackClick);
